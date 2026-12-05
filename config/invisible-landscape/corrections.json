@@ -1,0 +1,339 @@
+[
+  {
+    "page": 12,
+    "before": "Howahologram",
+    "after": "How a hologram",
+    "whole_word": false,
+    "reason": "Compared with the printed List of Figures and Tables on PDF page 12.",
+    "bbox": [
+      0.1419753086419753,
+      0.17257318952234207,
+      0.4419753086419753,
+      0.18682588597842836
+    ]
+  },
+  {
+    "page": 12,
+    "before": "5,6,and 7",
+    "after": "5, 6, and 7",
+    "whole_word": false,
+    "reason": "Compared with the printed List of Figures and Tables on PDF page 12.",
+    "bbox": [
+      0.14135802469135803,
+      0.2561633281972265,
+      0.6944444444444444,
+      0.27003081664098616
+    ]
+  },
+  {
+    "page": 12,
+    "before": "Approflavin",
+    "after": "A proflavin",
+    "whole_word": false,
+    "reason": "Compared with the printed List of Figures and Tables on PDF page 12.",
+    "bbox": [
+      0.13950617283950617,
+      0.2773497688751926,
+      0.4080246913580247,
+      0.29121725731895226
+    ]
+  },
+  {
+    "page": 12,
+    "before": "1oandi1 Aspects of electron spin resonance —_ 83, 84",
+    "after": "10 and 11 Aspects of electron spin resonance 83, 84",
+    "whole_word": false,
+    "reason": "Compared with the printed List of Figures and Tables on PDF page 12.",
+    "bbox": [
+      0.12962962962962962,
+      0.3177966101694915,
+      0.6074074074074074,
+      0.33513097072419107
+    ]
+  },
+  {
+    "page": 12,
+    "before": "tryptophan _102",
+    "after": "tryptophan 102",
+    "whole_word": false,
+    "reason": "Compared with the printed List of Figures and Tables on PDF page 12.",
+    "bbox": [
+      0.13024691358024693,
+      0.38212634822804314,
+      0.6580246913580247,
+      0.39599383667180277
+    ]
+  },
+  {
+    "page": 12,
+    "before": "J Chinghexagrams",
+    "after": "I Ching hexagrams",
+    "whole_word": false,
+    "reason": "Compared with the printed List of Figures and Tables on PDF page 12.",
+    "bbox": [
+      0.13271604938271606,
+      0.4025423728813559,
+      0.824074074074074,
+      0.41718027734976887
+    ]
+  },
+  {
+    "page": 12,
+    "before": "Theeschaton",
+    "after": "The eschaton",
+    "whole_word": false,
+    "reason": "Compared with the printed List of Figures and Tables on PDF page 12.",
+    "bbox": [
+      0.13024691358024693,
+      0.48690292758089365,
+      0.38827160493827156,
+      0.5
+    ]
+  },
+  {
+    "page": 12,
+    "before": "Table IIT",
+    "after": "Table III",
+    "whole_word": false,
+    "reason": "Compared with the printed List of Figures and Tables on PDF page 12.",
+    "bbox": [
+      0.12962962962962962,
+      0.5073189522342064,
+      0.7641975308641976,
+      0.5211864406779662
+    ]
+  },
+  {
+    "page": 12,
+    "before": "2012173",
+    "after": "2012 173",
+    "whole_word": false,
+    "reason": "Compared with the printed List of Figures and Tables on PDF page 12.",
+    "bbox": [
+      0.12962962962962962,
+      0.7384437596302003,
+      0.5506172839506173,
+      0.75231124807396
+    ]
+  },
+  {
+    "page": 12,
+    "before": "2012-174",
+    "after": "2012 174",
+    "whole_word": false,
+    "reason": "Compared with the printed List of Figures and Tables on PDF page 12.",
+    "bbox": [
+      0.12962962962962962,
+      0.7596302003081664,
+      0.6734567901234568,
+      0.7731124807395994
+    ]
+  },
+  {
+    "page": 12,
+    "before": "2000175",
+    "after": "2000 175",
+    "whole_word": false,
+    "reason": "Compared with the printed List of Figures and Tables on PDF page 12.",
+    "bbox": [
+      0.12901234567901235,
+      0.7804314329738059,
+      0.6561728395061729,
+      0.7946841294298922
+    ]
+  },
+  {
+    "page": 140,
+    "before": "&the self-evidence",
+    "after": "“the self-evidence",
+    "whole_word": false,
+    "reason": "The source footnote has an opening quotation mark before “the”, with no ampersand.",
+    "bbox": [
+      0.15813953980469864,
+      0.8443759629066915,
+      0.9372093037418129,
+      0.8590138673751043
+    ]
+  },
+  {
+    "page": 151,
+    "before": "around rooo B.C.",
+    "after": "around 1000 B.C.",
+    "reason": "The scan reads 1000 in the chapter opening.",
+    "bbox": [
+      0.09523260788800071,
+      0.20634791591028234,
+      0.8792358208991891,
+      0.22932586318065662
+    ]
+  },
+  {
+    "page": 253,
+    "before": "archetypes, 12-13, 16-17, S1, 109, 137-138,",
+    "after": "archetypes, 12-13, 16-17, 51, 109, 137-138,",
+    "exact_row": true,
+    "reason": "Compared the printed index numerals with the source scan at this row.",
+    "bbox": [
+      0.07534661481057446,
+      0.35351367744037027,
+      0.43394594368357975,
+      0.37010945324042976
+    ]
+  },
+  {
+    "page": 253,
+    "before": "I12, 203-204; functions of, 137-138, ISI;",
+    "after": "112, 203-204; functions of, 137-138, 151;",
+    "exact_row": true,
+    "reason": "Compared the printed index numerals with the source scan at this row.",
+    "bbox": [
+      0.5166596450470244,
+      0.7255085553857555,
+      0.8608280740161337,
+      0.7409883718334015
+    ]
+  },
+  {
+    "page": 254,
+    "before": "energy, ISI, 175-176, 180, 182-185",
+    "after": "energy, 151, 175-176, 180, 182-185",
+    "exact_row": true,
+    "reason": "Compared the printed index numerals with the source scan at this row.",
+    "bbox": [
+      0.13676250191011158,
+      0.29969183333480487,
+      0.4211416648179938,
+      0.3147896880195964
+    ]
+  },
+  {
+    "page": 254,
+    "before": "ISI; and mind, 49-55, 193; in neural",
+    "after": "151; and mind, 49-55, 193; in neural",
+    "exact_row": true,
+    "reason": "Compared the printed index numerals with the source scan at this row.",
+    "bbox": [
+      0.5707180221617735,
+      0.48259458953853296,
+      0.8824897529190247,
+      0.4997820636761786
+    ]
+  },
+  {
+    "page": 255,
+    "before": "Jung, Carl G., S1, 138",
+    "after": "Jung, Carl G., 51, 138",
+    "exact_row": true,
+    "reason": "Compared the printed index numerals with the source scan at this row.",
+    "bbox": [
+      0.06417500173148202,
+      0.24614791956692425,
+      0.2510374979645984,
+      0.26155624005999045
+    ]
+  },
+  {
+    "page": 255,
+    "before": "ISI-152, 181, 204; of time, 146-150,",
+    "after": "151-152, 181, 204; of time, 146-150,",
+    "exact_row": true,
+    "reason": "Compared the printed index numerals with the source scan at this row.",
+    "bbox": [
+      0.5077000017032199,
+      0.3547008547249132,
+      0.8085499979435093,
+      0.3690292757136808
+    ]
+  },
+  {
+    "page": 256,
+    "before": "shamans, II-13, 16, 23-24, 95; initiation of,",
+    "after": "shamans, 11-13, 16, 23-24, 95; initiation of,",
+    "exact_row": true,
+    "reason": "Compared the printed index numerals with the source scan at this row.",
+    "bbox": [
+      0.5349708244443413,
+      0.4668721112679385,
+      0.9081916753593652,
+      0.4819427149662927
+    ]
+  },
+  {
+    "page": 256,
+    "before": "10-1I, 24-27; personality of, 13-14, 26;",
+    "after": "10-11, 24-27; personality of, 13-14, 26;",
+    "exact_row": true,
+    "reason": "Compared the printed index numerals with the source scan at this row.",
+    "bbox": [
+      0.5728916629406181,
+      0.48189522330140183,
+      0.9101875063206318,
+      0.49691833578214134
+    ]
+  },
+  {
+    "page": 256,
+    "before": "100, 105, ISI; holograms, 43, 50",
+    "after": "100, 105, 151; holograms, 43, 50",
+    "exact_row": true,
+    "reason": "Compared the printed index numerals with the source scan at this row.",
+    "bbox": [
+      0.5726490728596919,
+      0.7445140273177415,
+      0.8446065628565331,
+      0.7620243356407361
+    ]
+  },
+  {
+    "page": 257,
+    "before": "137-138; as holograms, 48, ISI",
+    "after": "137-138; as holograms, 48, 151",
+    "exact_row": true,
+    "reason": "Compared the printed index numerals with the source scan at this row.",
+    "bbox": [
+      0.12891423657476606,
+      0.26088955328034813,
+      0.38585013617619224,
+      0.2781644539312895
+    ]
+  },
+  {
+    "page": 257,
+    "before": "ISI-152, 202-203, 205; I Ching and, I21,",
+    "after": "151-152, 202-203, 205; I Ching and, 121,",
+    "exact_row": true,
+    "reason": "Compared the printed index numerals with the source scan at this row.",
+    "bbox": [
+      0.12918749252772388,
+      0.32422360271446193,
+      0.4750125075735996,
+      0.33913043452338976
+    ]
+  },
+  {
+    "page": 257,
+    "before": "transference, 13, 1I0, 112",
+    "after": "transference, 13, 110, 112",
+    "exact_row": true,
+    "reason": "Compared the printed index numerals with the source scan at this row.",
+    "bbox": [
+      0.09080846802448575,
+      0.44590582818254876,
+      0.2986662255928451,
+      0.46586131483870236
+    ]
+  },
+  {
+    "page": 257,
+    "before": "109-1I0, 1I2, 113-116",
+    "after": "109-110, 112, 113-116",
+    "exact_row": true,
+    "reason": "Compared the printed index numerals with the source scan at this row.",
+    "bbox": [
+      0.12497606578407583,
+      0.6184959866735941,
+      0.3064442976949588,
+      0.6344355331499376
+    ]
+  }
+]

@@ -149,7 +149,76 @@ def footer_leakage(model, layout):
     return list(leaks.values())
 
 
-def infer(pages):
+def bottom_running_heads(pages, book, offset):
+    """Recover lower-margin running titles with folio and repetition evidence."""
+    offset = book.get("printed_page_offset", offset)
+    labels = book.get("page_labels", {})
+    candidates = []
+    witnesses = defaultdict(list)
+    homoglyphs = str.maketrans("Іı|ОЗŞ", "IIIO3S")
+    digits = str.maketrans("IOLS", "1015")
+    for page, rows in sorted(pages.items()):
+        number = int(page)
+        label = str(
+            labels.get(str(page), number + offset if offset is not None else "")
+        )
+        label = label.upper()
+        for row in rows:
+            x0, y0, x1, y1 = row["bbox"]
+            if y0 <= 0.90 or y1 - y0 > 0.029 or x1 < 0.72:
+                continue
+            text = row["text"].strip()
+            letters = [c for c in text if c.isalpha()]
+            if letters and sum(c.isupper() for c in letters) < 0.78 * len(letters):
+                continue
+            preceding = [r["bbox"][3] for r in rows if r["bbox"][1] < y0 - 0.018]
+            if preceding and y0 - max(preceding) < 0.018:
+                continue
+            title, _, token = text.rpartition(" ")
+            token = token.upper().strip(" .,:;()[]").translate(homoglyphs)
+            folio = token.translate(digits) if label.isdecimal() else token
+            title_key = signature(title)
+            item = dict(page=number, bbox=row["bbox"], text=row["text"])
+            if label and folio == label and (title_key or x0 >= 0.70):
+                if title_key:
+                    witnesses[title_key, number % 2].append(item)
+                candidates.append((item, title_key, True))
+            elif letters:
+                candidates.append((item, title_key, False))
+
+    result = []
+    for item, title, exact in candidates:
+        page = item["page"]
+        y = item["bbox"][1]
+        full_title = signature(item["text"])
+        keys = [full_title]
+        tail = item["text"].split()[-1].upper().translate(homoglyphs)
+        if re.fullmatch(r"[\dIOLXVS]{1,5}", tail.strip(" .,:;()[]")):
+            keys.append(title)
+        peers = [
+            w
+            for key in keys
+            for w in witnesses.get((key, page % 2), [])
+            if page != w["page"] and abs(y - w["bbox"][1]) <= 0.035
+        ]
+        peer_pages = {w["page"] for w in peers}
+        aligned_title = any(
+            w in witnesses.get((full_title, page % 2), [])
+            and abs(item["bbox"][0] - w["bbox"][0]) <= 0.02
+            for w in peers
+        )
+        if exact or aligned_title or len(peer_pages) >= 2:
+            result.append(
+                dict(
+                    item,
+                    kind="bottom-running-head",
+                    evidence=dict(exact_folio=exact, matching_pages=sorted(peer_pages)),
+                )
+            )
+    return result
+
+
+def infer(pages, book=None):
     candidates = defaultdict(list)
     for page, rows in sorted(pages.items()):
         for row in rows:
@@ -239,6 +308,15 @@ def infer(pages):
     )
     additional, footer_analysis = extend_footers(pages, offset, footers)
     footers.extend(additional)
+    if book and book.get("recover_bottom_running_heads"):
+        seen = {(r["page"], tuple(r["bbox"])) for r in footers}
+        running = [
+            r
+            for r in bottom_running_heads(pages, book, offset)
+            if (r["page"], tuple(r["bbox"])) not in seen
+        ]
+        footers.extend(running)
+        footer_analysis["accepted"].extend(running)
     return {
         "mode": "conservative-recurrence",
         "headers": groups,

@@ -68,6 +68,25 @@ class ParagraphLayoutTests(unittest.TestCase):
         self.assertEqual(report["status"], "accepted")
         self.assertFalse(any(r.get("kind") == "quote" for r in evidence.values()))
 
+    def test_colon_and_separation_support_asymmetric_ragged_quote(self):
+        rows = scan_rows()
+        rows[4]["text"] = "The author describes it this way:"
+        rows[4]["bbox"][3] -= 0.009
+        rows[10]["text"] = "End of quoted passage. (p. 23)"
+        rows[10]["bbox"][3] -= 0.009
+        for i in range(5, 10):
+            rows[i]["bbox"][2] -= 0.035 + (i % 3) * 0.012
+        evidence, _ = infer_paragraph_layout(rows, allow_asymmetric_quotes=True)
+        self.assertEqual(
+            [key for key, row in evidence.items() if row.get("kind") == "quote"],
+            ["5", "6", "7", "8", "9", "10"],
+        )
+        evidence, _ = infer_paragraph_layout(rows)
+        self.assertFalse(any(r.get("kind") == "quote" for r in evidence.values()))
+        rows[4]["text"] = "The author goes on to describe the topic."
+        evidence, _ = infer_paragraph_layout(rows, allow_asymmetric_quotes=True)
+        self.assertFalse(any(r.get("kind") == "quote" for r in evidence.values()))
+
     def test_quote_paragraph_indents_and_smaller_source_type(self):
         rows = scan_rows()
         for i, row in enumerate(rows):

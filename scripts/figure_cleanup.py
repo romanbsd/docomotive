@@ -2,6 +2,7 @@
 
 import html
 import io
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -318,6 +319,46 @@ def png_bytes(image):
     output = io.BytesIO()
     image.save(output, format="PNG")
     return output.getvalue()
+
+
+def paperwhite_png_bytes(image):
+    """Encode an opaque grayscale image with the reader's 16 gray levels."""
+    indexed = (
+        image.convert("L")
+        .point([round(value / 17) for value in range(256)])
+        .convert("P")
+    )
+    indexed.putpalette([value for i in range(16) for value in [i * 17] * 3])
+    output = io.BytesIO()
+    indexed.save(output, format="PNG", bits=4, optimize=True, compress_level=9)
+    return output.getvalue()
+
+
+def repack_png(data):
+    """Keep the smaller EPUB payload only when decoded pixels match exactly."""
+    from zopfli.png import optimize
+
+    with Image.open(io.BytesIO(data)) as original:
+        if getattr(original, "n_frames", 1) != 1:
+            return data
+        # Preserve image interpretation and physical sampling metadata.
+        candidate = optimize(
+            data,
+            num_iterations=3,
+            num_iterations_large=3,
+            filter_strategies="0me",
+            keepchunks=["gAMA", "cHRM", "sRGB", "iCCP", "pHYs", "eXIf", "cICP"],
+        )
+        if len(candidate) >= len(data) or len(zlib.compress(candidate, 9)) >= len(
+            zlib.compress(data, 9)
+        ):
+            return data
+        with Image.open(io.BytesIO(candidate)) as packed:
+            if packed.size != original.size or packed.convert("RGBA").tobytes() != (
+                original.convert("RGBA").tobytes()
+            ):
+                raise ValueError("Lossless PNG repacking changed decoded pixels")
+    return candidate
 
 
 def clean_figure(data):

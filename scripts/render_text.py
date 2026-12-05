@@ -45,9 +45,16 @@ def block_html(block, book, seen, page_links, name, index_refs=None):
             "float-right": "figure-float-right",
         }.get(block.get("flow"), "")
         classes = " ".join(
-            value for value in (figure_class, "narrow" if block.get("narrow") else "") if value
+            value
+            for value in (figure_class, "narrow" if block.get("narrow") else "")
+            if value
         )
         class_attr = f' class="{classes}"' if classes else ""
+        figure_id = (
+            ' id="' + html.escape(block["figure_id"], quote=True) + '"'
+            if block.get("figure_id")
+            else ""
+        )
         figure_width = (
             f' style="width:{block["display_width"]}%"'
             if figure_class and block.get("display_width")
@@ -64,10 +71,15 @@ def block_html(block, book, seen, page_links, name, index_refs=None):
         )
         return (
             "".join(anchor for _, anchor in marks)
-            + "<figure" + class_attr + figure_width + ">"
+            + "<figure"
+            + figure_id
+            + class_attr
+            + figure_width
+            + ">"
             + '<img src="'
             + html.escape(block["image"], quote=True)
-            + '"' + image_width
+            + '"'
+            + image_width
             + ' alt="'
             + html.escape(block["alt"], quote=True)
             + '"/></figure>'
@@ -99,11 +111,15 @@ def block_html(block, book, seen, page_links, name, index_refs=None):
                 if style.get("href") and style["start"] <= lo and style["end"] >= hi:
                     anchor = (
                         ' id="' + html.escape(style["anchor"], quote=True) + '"'
-                        if lo == style["start"]
+                        if style.get("anchor") and lo == style["start"]
                         else ""
                     )
                     piece = (
-                        '<a epub:type="noteref" role="doc-noteref"'
+                        (
+                            '<a epub:type="noteref" role="doc-noteref"'
+                            if style.get("noteref", True)
+                            else '<a class="figure-list-link"'
+                        )
                         + anchor
                         + ' href="'
                         + html.escape(style["href"], quote=True)
@@ -251,7 +267,7 @@ def notes_html(notes, book, seen=None, page_links=None, name=""):
     seen = set() if seen is None else seen
     page_links = [] if page_links is None else page_links
     body = [
-        '<section class="notes" epub:type="endnotes"><h2>'
+        '<section class="notes" epub:type="endnotes" role="doc-endnotes"><h2>'
         + ui_label(book, "notes")
         + "</h2>"
     ]
@@ -298,7 +314,8 @@ def notes_html(notes, book, seen=None, page_links=None, name=""):
             if current[0] == previous[0] + 1
         ]
         body.append(
-            f'<aside epub:type="endnote" id="{note["id"]}"><h2>{label}</h2>'
+            f'<aside epub:type="endnote" id="{note["id"]}"'
+            + f' aria-label="{html.escape(label, quote=True)}"><h2>{html.escape(label)}</h2>'
             + block_html(
                 {
                     **note,

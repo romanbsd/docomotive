@@ -15,6 +15,29 @@ def row(text, x0=0.1, x1=0.94, y=0.95):
 
 
 class MarginFooterTests(unittest.TestCase):
+    def test_bottom_running_titles_need_margin_and_folio_evidence(self):
+        pages = {
+            29: [row("RUNNING TITLE 21", x0=0.67)],
+            31: [row("RUNNING TITLE 23", x0=0.67)],
+            33: [row("RUNNING TITLE", x0=0.67, x1=0.84)],
+            35: [row("RUNNING TITLE 2S", x0=0.67)],
+            37: [
+                row("Text close to the bottom continues here.", y=0.923),
+                row("RUNNING TITLE 29", x0=0.67),
+            ],
+            39: [row("UNRELATED HEADING", x0=0.67)],
+            40: [row("RUNNING TITLE", x0=0.67, x1=0.84)],
+            41: [row("APPENDIX XIII", x0=0.71)],
+        }
+        book = {"printed_page_offset": -8, "page_labels": {"41": "xiii"}}
+        self.assertEqual(infer(pages, book), infer(pages))
+
+        layout = infer(pages, dict(book, recover_bottom_running_heads=True))
+        found = layout["footer_analysis"]["accepted"]
+        self.assertEqual([r["page"] for r in found], [29, 31, 33, 35, 41])
+        self.assertEqual(found[2]["evidence"]["matching_pages"], [29, 31])
+        self.assertFalse(found[2]["evidence"]["exact_folio"])
+
     def test_repeated_mixed_case_running_heads_survive_ocr_initial_errors(self):
         pages = {
             n: [

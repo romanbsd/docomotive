@@ -7,6 +7,10 @@ import math
 import re
 
 BOOL_KEYS = {
+    "lossless_png_repack",
+    "infer_asymmetric_quotes",
+    "paperwhite_figures",
+    "recover_bottom_running_heads",
     "separate_undotted_notes",
     "repair_ocr_word_spacing",
     "recover_index_digits",
@@ -27,8 +31,10 @@ NUMBER_KEYS = set(
     endnote_marker_limit upper_margin_cutoff uppercase_margin_cutoff
     quote_first_line_indent""".split()
 )
-PAGE_LIST_KEYS = set("""glossary_pages hanging_pages index_pages
-    native_quote_pages reference_pages vision_primary_pages""".split())
+PAGE_LIST_KEYS = set(
+    """figure_list_pages glossary_pages hanging_pages illustrated_divider_pages index_pages
+    native_quote_pages reference_pages vision_primary_pages""".split()
+)
 LIST_KEYS = PAGE_LIST_KEYS | set(
     """artwork_pages artwork_overlay_exclusions chapters contributors
     endnote_sections figures frontmatter_endnotes line_join_words
@@ -150,6 +156,11 @@ def validate_profile(book, path="profile", page_count=None):
     for key in PAGE_LIST_KEYS:
         for value in book.get(key, []):
             page(value, key)
+    for divider_page in book.get("illustrated_divider_pages", []):
+        if not any(start == end == divider_page for start, end, _ in chapters):
+            fail(
+                "illustrated_divider_pages", "each divider must occupy its own chapter"
+            )
     seen_gaps = set()
     for gap in book.get("source_gaps", []):
         if not isinstance(gap, dict) or not {"page", "text", "evidence"} <= gap.keys():
@@ -261,6 +272,17 @@ def validate_profile(book, path="profile", page_count=None):
             if key == "figures" and "rect" not in item:
                 fail(key, "rect is required")
             if key == "figures":
+                if "list_numbers" in item:
+                    numbers = item["list_numbers"]
+                    if (
+                        not isinstance(numbers, list)
+                        or not numbers
+                        or any(not integer(n) or n < 1 for n in numbers)
+                        or len(numbers) != len(set(numbers))
+                    ):
+                        fail(
+                            key, "list_numbers must contain distinct positive integers"
+                        )
                 if item.get("flow") not in (None, "float-left", "float-right"):
                     fail(key, "flow must be float-left or float-right")
                 image_type = item.get("image_type", "photograph")

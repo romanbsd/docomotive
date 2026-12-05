@@ -124,5 +124,13 @@
     "profile": "config/altayskiy-shamanizm/book.json",
     "work": "work/altayskiy-shamanizm",
     "editorial": false
+  },
+  {
+    "name": "invisible-landscape",
+    "pdf": "input/Terence McKenna, Dennis McKenna - The Invisible Landscape_ Mind, Hallucinogens, and the I Ching.pdf",
+    "profile": "config/invisible-landscape/book.json",
+    "work": "work/invisible-landscape",
+    "editorial": false,
+    "acceptance": "tests/invisible-landscape-acceptance.json"
   }
 ]

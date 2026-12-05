@@ -1,5 +1,11 @@
 # Conversion research and per-book findings
 
+## Accessibility and final packaging regression
+
+The accessibility changes were compared with clean builds of HEAD `1bf9758` using the same cached inputs. *The Natural Mind* changed eleven EPUB members. The stylesheet underlines links, navigation identifies the table of contents, the package identifies its language, access modes, features, and pagination source, and eight chapters add semantics and source-page names to their notes landmarks. *For the Letter Kills* changed three members, its stylesheet, navigation and package metadata, for the same reasons. Removing those markup and styling additions reproduces the baseline EPUB member contents byte for byte. The full plain-text exports, source coverage, note links, backlinks, and figure inventories match HEAD in both cases. The previously saved regression hashes show other differences on HEAD itself and were kept as historical baselines.
+
+*The Invisible Landscape* opts into lossless line-art PNG repacking before the EPUB is hashed and validated. Its cached acceptance case verifies exact figure destinations, both reported block quotations, all three footnote calls and backlinks, the part divider, and the ten appendix facsimiles.
+
 ## Current result
 
 Input: 242 scanned PDF pages, SHA-256 `8d5a7f67e67a73c39d0d0b0cb8be42c3eb6a6304b07239122760e31bd757c0f2`. The filename's 2012 refers to the scan/catalog record; the source copyright page gives 1972. The EPUB metadata follows the printed book.

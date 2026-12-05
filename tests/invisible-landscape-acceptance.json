@@ -1,0 +1,82 @@
+[
+  {
+    "member": "OEBPS/chapter-04.xhtml",
+    "xpath": "//h:a[@class=\"figure-list-link\"]",
+    "count": 69
+  },
+  {
+    "member": "OEBPS/chapter-04.xhtml",
+    "xpath": "//h:a[.=\"5\" and substring-after(@href, \"#\")=\"artwork-figure-05\"]",
+    "count": 1
+  },
+  {
+    "member": "OEBPS/chapter-04.xhtml",
+    "xpath": "//h:a[.=\"6\" and substring-after(@href, \"#\")=\"artwork-figure-06\"]",
+    "count": 1
+  },
+  {
+    "member": "OEBPS/chapter-04.xhtml",
+    "xpath": "//h:a[.=\"7\" and substring-after(@href, \"#\")=\"artwork-figure-07\"]",
+    "count": 1
+  },
+  {
+    "member": "OEBPS/chapter-04.xhtml",
+    "xpath": "//h:a[.=\"148\" and substring-after(@href, \"#\")=\"artwork-figure-19-a\"]",
+    "count": 1
+  },
+  {
+    "member": "OEBPS/chapter-04.xhtml",
+    "xpath": "//h:a[.=\"149\" and substring-after(@href, \"#\")=\"artwork-figure-19-b\"]",
+    "count": 1
+  },
+  {
+    "member": "OEBPS/chapter-12.xhtml",
+    "xpath": "//h:blockquote[contains(., \"primitive man is quite exceptionally\") and contains(., \"(p. 73)\")]",
+    "count": 1
+  },
+  {
+    "member": "OEBPS/chapter-12.xhtml",
+    "xpath": "//h:blockquote[contains(., \"From among the best-observed cases\") and contains(., \"(p. 87f.)\")]",
+    "count": 1
+  },
+  {
+    "member": "OEBPS/chapter-18.xhtml",
+    "xpath": "//h:a[@epub:type=\"noteref\"]",
+    "count": 2
+  },
+  {
+    "member": "OEBPS/chapter-18.xhtml",
+    "xpath": "//h:a[@role=\"doc-backlink\"]",
+    "count": 2
+  },
+  {
+    "member": "OEBPS/chapter-24.xhtml",
+    "xpath": "//h:a[@epub:type=\"noteref\"]",
+    "count": 1
+  },
+  {
+    "member": "OEBPS/chapter-24.xhtml",
+    "xpath": "//h:a[@role=\"doc-backlink\"]",
+    "count": 1
+  },
+  {
+    "member": "OEBPS/chapter-29.xhtml",
+    "xpath": "//h:figure/h:img[starts-with(@src,\"appendix-\")]",
+    "count": 10
+  },
+  {
+    "member": "OEBPS/chapter-10.xhtml",
+    "xpath": "//h:div[@class=\"illustrated-divider\"]/h:figure/following-sibling::h:h1",
+    "count": 1
+  },
+  {
+    "member": "OEBPS/nav.xhtml",
+    "xpath": "//h:nav[@epub:type=\"toc\" and @role=\"doc-toc\"]",
+    "count": 1
+  },
+  {
+    "member": "OEBPS/content.opf",
+    "xpath": "//opf:meta[@property=\"pageBreakSource\" and .=\"urn:isbn:9780062506351\"]",
+    "count": 1
+  }
+]

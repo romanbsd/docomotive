@@ -62,7 +62,7 @@ blockquote {margin:1em 1.5em;} .verse {margin:1em 1.5em;} .verse p {text-indent:
 .notes aside {margin:1em 0;} .notes p {text-indent:0;}
 .index p, .reference {text-indent:-1.25em; margin:0 0 .4em 1.25em;}
 img {max-width:100%; height:auto;} .facsimile {text-align:center; margin:0;}
-.publisher-mark {width:4em;} a {text-decoration:none;} sup {font-size:.75em;}
+.publisher-mark {width:4em;} a {text-decoration:underline;} sup {font-size:.75em;}
 .smallcaps {font-variant:small-caps;} .note-link {white-space:nowrap;}
 .note-backlinks {font-size:.75em; text-indent:0; margin:.2em 0 .8em;}
 .attribution {text-align:right; text-indent:0; margin:.3em 1.5em .8em;}
@@ -84,7 +84,7 @@ def xhtml(title, body, language="en"):
     ).encode()
 
 
-def opf_metadata(book, enrichment, uid):
+def opf_metadata(book, enrichment, uid, *, has_artwork=False, has_page_list=False):
     opf = "http://www.idpf.org/2007/opf"
     dc = "http://purl.org/dc/elements/1.1/"
     root = etree.Element("{" + opf + "}metadata", nsmap={None: opf, "dc": dc})
@@ -186,6 +186,32 @@ def opf_metadata(book, enrichment, uid):
         field("source", f"Print edition extent: {enrichment['print_pages']} pages")
     for related in book.get("related_print_isbns", []):
         field("source", "Related " + related["binding"] + " ISBN: " + related["isbn"])
+    meta("schema:accessMode", "textual")
+    if has_artwork:
+        meta("schema:accessMode", "visual")
+    meta("schema:accessModeSufficient", "textual,visual" if has_artwork else "textual")
+    meta("schema:accessibilityFeature", "structuralNavigation")
+    if has_page_list:
+        meta("schema:accessibilityFeature", "pageNavigation")
+        meta("schema:accessibilityFeature", "pageBreakMarkers")
+        source = book.get("page_break_source")
+        if not source and book.get("isbn"):
+            from metadata import isbn13
+
+            source = "urn:isbn:" + isbn13(book["isbn"])
+        if not source:
+            source = (
+                book.get("source_version")
+                or f'{book["title"]}, supplied source document'
+            )
+        meta("pageBreakSource", source)
+    meta("schema:accessibilityHazard", "none")
+    summary = book.get("accessibility_summary") or (
+        "Illustrations are provided as images. Some details may require sight."
+        if has_artwork
+        else "The main text is reflowable."
+    )
+    meta("schema:accessibilitySummary", summary)
     meta("dcterms:modified", "2000-01-01T00:00:00Z")
     return etree.tostring(root, encoding="unicode")
 
@@ -538,7 +564,7 @@ def build(
             + ", ".join(str(item["page"]) for item in note_gaps)
             + "; inspect footnote-region-gaps.json and the source scans"
         )
-    layout = infer(pages)
+    layout = infer(pages, book)
     write_json(out / "layout-analysis.json", layout)
     audit.extend(
         dict(
@@ -814,11 +840,24 @@ def build(
             b"\n.section-number {text-align:center; font-size:1em; "
             b"font-weight:normal; margin:1.5em 0 .4em;}\n"
         )
-    from figures import incorporate_figures
+    from figures import incorporate_figures, link_figure_list
 
     figure_report = incorporate_figures(
         model, book, doc, files, cleanup_dir=out / "figure-cleanup"
     )
+    link_figure_list(model, book)
+    if book.get("figure_list_pages"):
+        files[
+            "OEBPS/style.css"
+        ] += b"\n.figure-list-link {text-decoration:underline;}\n"
+    if book.get("illustrated_divider_pages"):
+        files["OEBPS/style.css"] += b"""
+.illustrated-divider {display:flow-root;}
+.illustrated-divider figure {float:left; width:36%; margin:0 7% 0 0;}
+.illustrated-divider figure img {height:36em; height:calc(100vh - 10vw); width:100%; max-height:none;
+  object-fit:contain; object-position:left top;}
+.illustrated-divider h1 {margin:0; padding-top:1em; text-align:left;}
+"""
     if book.get("normalize_quotation_marks"):
         from punctuation import normalize_quotes
 
@@ -952,6 +991,22 @@ def build(
             body.append(chapter_notes_navigation(chapter, note_blocks, book))
         if start in book.get("index_pages", []):
             body = ['<div class="index">'] + body + ["</div>"]
+        if start in book.get("illustrated_divider_pages", []):
+            if (
+                not book.get("chapter_heading", True)
+                or [block["kind"] for block in chapter["blocks"]] != ["figure"]
+                or chapter["notes"]
+            ):
+                raise ValueError(
+                    f"Illustrated divider on page {start} requires one figure and a heading"
+                )
+            body = [
+                '<div class="illustrated-divider">',
+                body[1],
+                body[0],
+                *body[2:],
+                "</div>",
+            ]
         add(name, chapter["title"], "".join(body))
     if any(name == "back-cover" for _, name in book["artwork_pages"]):
         add(
@@ -960,7 +1015,7 @@ def build(
             '<h1>Back cover</h1><div class="facsimile"><img src="back-cover.jpg" alt="Original back cover with reader endorsements"/></div>',
         )
     nav = (
-        '<nav epub:type="toc" id="toc"><h1>'
+        '<nav epub:type="toc" role="doc-toc" id="toc"><h1>'
         + ui_label(book, "contents")
         + "</h1><ol>"
         + "".join(
@@ -1032,9 +1087,19 @@ def build(
         manifest.append(
             f'<item id="item-{i}" href="{name}" media-type="{media}"{properties}/>'
         )
-    metadata = opf_metadata(book, enrichment, uid)
+    metadata = opf_metadata(
+        book,
+        enrichment,
+        uid,
+        has_artwork=bool(figure_report)
+        or any(
+            name not in {"cover", "back-cover"} for _, name in book["artwork_pages"]
+        ),
+        has_page_list=bool(page_links),
+    )
+    package_language = html.escape(book["language"], quote=True)
     files["OEBPS/content.opf"] = (
-        f'<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="book-id">'
+        f'<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="book-id" xml:lang="{package_language}">'
         + metadata
         + "<manifest>"
         + "".join(manifest)

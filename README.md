@@ -91,6 +91,8 @@ brew install tesseract ocrmypdf djvulibre
 
 Full multi-engine extraction currently requires macOS for Apple Vision and Swift/Xcode command-line tools. Tesseract and RapidOCR run locally on CPU. Cached JSON can be built elsewhere; fresh cross-platform OCR has not been validated. Java is needed for EPUBCheck. Vision may need execution outside the agent sandbox to contact the local macOS service; it does not upload pages.
 
+The coordinator also runs DAISY Ace when `npm ci` has installed the local executable. Use `--ace /path/to/ace` for another installation or `--skip-ace` to skip the audit. `ace-validation.json` records the final EPUB hash, findings by rule, and the report path. Accessibility findings remain available for review. A checker execution error fails the coordinator.
+
 Runtime packages are pinned in `pyproject.toml`. Dependencies include PyMuPDF, Pillow, lxml, NumPy/SciPy, RapidOCR/ONNX Runtime, headless OpenCV, Spylls, SymSpell, wordfreq and Requests. Optional extras are `visual` (WeasyPrint rendering), `research` (the locally patched doc-page-extractor), and `kenlm` (an unevaluated scoring adapter requiring a separate language model). `requirements-research.lock.txt` pins the Python 3.14 core, visual, extractor and development environment; it is an environment snapshot rather than a cross-platform lockfile. The scripts run from this checkout; installation supplies dependencies.
 
 For the experimental extractor, build its Python 3.14-compatible wheel before installing the research extra:
@@ -172,6 +174,8 @@ OCR reading; every proposal remains a scan-review task. It uses local selected
 OCR caches and the supplied source file, without a network request.
 
 Profiles reject unknown keys, missing required fields, incorrect basic types, invalid normalized geometry and invalid page/chapter references. PDF bounds are checked when the source is opened. Cache preflight validates readable page JSON, page identity, dimensions, text rows, bounding boxes and confidences before reconstruction. A cache is selected only after every page passes; partial experiments retain the previous pointer. JSON and pointer writes use unique atomic staging files. Scanned-note caches include the actual Tesseract English traineddata checksum; changing that model reruns note recognition without invalidating full-page OCR caches. Shared OCR evidence images and reused page JSON are published through unique staging files and atomic replacement. Extraction jobs use private scratch directories, and Vision executables are published atomically under source-hashed names. Parallel builds can share a book’s work caches when their output directories are separate; damaged or missing word-crop images are regenerated before cached recognition evidence is reused.
+
+`regression.py --book invisible-landscape` rebuilds from its selected OCR caches and checks the packaged figure destinations, block quotes, notes, divider, and appendix. A manifest entry with an `acceptance` file can run these EPUB member and XPath count assertions without a saved hash baseline.
 
 ## Local binarization experiments
 
@@ -314,6 +318,8 @@ Optional `figure_cleanup: "white"` normalizes scanned paper with local NumPy/Pil
 Cleanup operates directly on cropped source pixels, then encodes JPEG once at quality 98 for line art or 95 for dense artwork when under the reader-size limit; oversized JPEG exports use quality 90 after downsampling. Reviewed line-art exports use PNG instead. JPEG encoding uses optimized progressive coding and full chroma resolution for RGB assets. Original pixel crops and normalized lossless PNG masters are kept outside the EPUB in `figure-cleanup/`; `index.html` compares originals and final assets and links to the masters. The JSON evidence records source/master/export hashes, paper estimates, protected bounds and codec settings. PNG masters preserve exact protected photo pixels, while final JPEGs introduce measured compression differences. `figure_color_mode` controls cleaned-figure export: `auto` selects grayscale only for neutral pixels (maximum channel spread two levels), `rgb` retains color, and `grayscale` records a reviewed monochrome source fact. A figure may use `color_mode` for a reviewed exception. Tinted scans remain RGB under automatic detection; grayscale export removes tint and stores luminance only, while RGB masters remain available for audit. Covers and other full-page artwork are sized by the shared embedded-image rule; transparency is not currently exported.
 
 Run `scripts/verify_figure_cleanup.py OUTPUT --profile PROFILE` to check decoded master/export pixels and packaged assets. An optional `--baseline PRE_CLEANUP_OUTPUT` also verifies unchanged text, notes, canonical structure and non-image package content; add `--editorial` for the corrected edition. Its local ink-contrast diagnostic uses SciPy smoothing to avoid confusing bright scan noise with faint ink, and reports encoding error separately. It complements full-resolution image review and EPUBCheck rather than proving every original detail is preserved.
+
+Set `lossless_png_repack` in a book profile to optimize line-art PNGs during export. Repacking keeps a candidate only when it reduces the EPUB payload and preserves decoded pixels. The build report and validators use the packaged bytes.
 
 ### Reduce an existing EPUB
 

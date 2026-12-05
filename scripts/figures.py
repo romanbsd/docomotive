@@ -7,7 +7,12 @@ import copy
 import statistics
 from PIL import Image
 from common import digest
-from figure_cleanup import EBOOK_PHOTO_PPI, EBOOK_TARGET_PPI
+from figure_cleanup import (
+    EBOOK_PHOTO_PPI,
+    EBOOK_TARGET_PPI,
+    paperwhite_png_bytes,
+    repack_png,
+)
 
 
 def crop_artwork(
@@ -319,9 +324,7 @@ def figure_position(blocks, page, y, split=False, join_words=()):
         if split and 0 < split_at < len(sources):
             previous, following = sources[split_at - 1], sources[split_at]
             if wrapped_word(previous, following):
-                if split_at > 1 and wrapped_word(
-                    sources[split_at - 2], previous
-                ):
+                if split_at > 1 and wrapped_word(sources[split_at - 2], previous):
                     # The preceding row is itself the suffix of another
                     # wrapped word, so moving the figure before it would cut
                     # that word. Keep this text block intact and anchor after.
@@ -421,6 +424,7 @@ def incorporate_figures(model, book, doc, files, *, cleanup_dir=None):
             y1 * source.rect.height,
         )
         image_type = figure.get("image_type", "photograph")
+        paperwhite = book.get("paperwhite_figures") and image_type == "line-art"
         effective_ppi = figure.get("effective_ppi", EBOOK_TARGET_PPI)
         if image_type not in ("photograph", "line-art"):
             raise ValueError("Unknown figure image_type")
@@ -462,7 +466,7 @@ def incorporate_figures(model, book, doc, files, *, cleanup_dir=None):
             )
             export, crop_evidence["ebook_resize"] = ebook_size(export, effective_ppi)
             data = (
-                png_bytes(export)
+                (paperwhite_png_bytes(export) if paperwhite else png_bytes(export))
                 if image_type == "line-art"
                 else jpeg_export(
                     export,
@@ -470,6 +474,12 @@ def incorporate_figures(model, book, doc, files, *, cleanup_dir=None):
                 )
             )
             crop_evidence["color"] = color_evidence
+            if book.get("lossless_png_repack") and image_type == "line-art":
+                original_size = len(data)
+                data = repack_png(data)
+                crop_evidence["png_repack"] = dict(
+                    before=original_size, after=len(data)
+                )
         if cleanup == "white":
             from pathlib import Path
             from figure_cleanup import (
@@ -496,10 +506,16 @@ def incorporate_figures(model, book, doc, files, *, cleanup_dir=None):
                 quality = min(quality, 90)
             cleanup_evidence["ebook_resize"] = crop_evidence["ebook_resize"]
             data = (
-                png_bytes(export)
+                (paperwhite_png_bytes(export) if paperwhite else png_bytes(export))
                 if image_type == "line-art"
                 else jpeg_export(export, quality=quality)
             )
+            if book.get("lossless_png_repack") and image_type == "line-art":
+                original_size = len(data)
+                data = repack_png(data)
+                crop_evidence["png_repack"] = dict(
+                    before=original_size, after=len(data)
+                )
             directory = Path(cleanup_dir)
             (directory / "originals").mkdir(parents=True, exist_ok=True)
             (directory / "results").mkdir(exist_ok=True)
@@ -570,6 +586,9 @@ def incorporate_figures(model, book, doc, files, *, cleanup_dir=None):
                 else None
             ),
         }
+        if book.get("figure_list_pages") and figure.get("list_numbers"):
+            block["list_numbers"] = figure["list_numbers"]
+            block["figure_id"] = "artwork-" + figure["name"]
         blocks = chapter["blocks"]
         captions = [b for b in blocks if b.get("figure_caption_for") == figure["name"]]
         if captions:
@@ -598,3 +617,89 @@ def incorporate_figures(model, book, doc, files, *, cleanup_dir=None):
 
         write_review(cleanup_dir, cleanup_rows)
     return report
+
+
+def link_figure_list(model, book):
+    """Link numbered source entries and printed folios to exact artwork."""
+    list_pages = set(book.get("figure_list_pages", []))
+    if not list_pages:
+        return
+    targets = {}
+    for chapter in model:
+        for block in chapter["blocks"]:
+            if not block.get("list_numbers"):
+                continue
+            page = block["source_page"]
+            label = str(
+                book.get("page_labels", {}).get(
+                    str(page), page + book.get("printed_page_offset", 0)
+                )
+            )
+            href = f'chapter-{chapter["chapter"]:02}.xhtml#{block["figure_id"]}'
+            for number in block["list_numbers"]:
+                destinations = targets.setdefault(str(number), {})
+                if label in destinations:
+                    raise ValueError(
+                        f"Ambiguous destination for figure {number}, page {label}"
+                    )
+                destinations[label] = href
+    entry_start = re.compile(
+        r"(?m)^[ \t]*(?P<numbers>\d+(?:(?:,[ \t]*(?:and[ \t]+)?|[ \t]+and[ \t]+)\d+)*)[ \t]+"
+    )
+    folios = re.compile(r"[ \t]+(?P<pages>\d+(?:,[ \t]*\d+)*)[ \t]*$")
+    linked = set()
+    for chapter in model:
+        for block in chapter["blocks"]:
+            if not list_pages.intersection(s["page"] for s in block.get("sources", [])):
+                continue
+            text = block["text"]
+            entries = list(entry_start.finditer(text))
+            for entry, following in zip(entries, entries[1:] + [None]):
+                end = following.start() if following else len(text)
+                tail = text[entry.end() : end].rstrip()
+                suffix = folios.search(tail)
+                numbers = list(re.finditer(r"\d+", entry["numbers"]))
+                labels = re.findall(r"\d+", suffix["pages"]) if suffix else []
+                by_number = [targets.get(n.group(), {}) for n in numbers]
+                if (
+                    not labels
+                    or set(labels) != {label for refs in by_number for label in refs}
+                    or not all(by_number)
+                ):
+                    raise ValueError(
+                        f"Unverified figure-list entry: {text[entry.start():end].strip()}"
+                    )
+                links = block.setdefault("inline", [])
+                for number, destinations in zip(numbers, by_number):
+                    first = next(label for label in labels if label in destinations)
+                    start = entry.start("numbers") + number.start()
+                    stop = entry.start("numbers") + number.end()
+                    if len(numbers) == 1:
+                        stop = entry.end() + min(
+                            suffix.start(), len(tail.split("\n", 1)[0])
+                        )
+                    links.append(
+                        dict(
+                            start=start,
+                            end=stop,
+                            href=destinations[first],
+                            tags=[],
+                            noteref=False,
+                        )
+                    )
+                    linked.add(number.group())
+                for folio in re.finditer(r"\d+", suffix["pages"]):
+                    label = folio.group()
+                    start = entry.end() + suffix.start("pages") + folio.start()
+                    href = next(refs[label] for refs in by_number if label in refs)
+                    links.append(
+                        dict(
+                            start=start,
+                            end=start + len(label),
+                            href=href,
+                            tags=[],
+                            noteref=False,
+                        )
+                    )
+    if not targets or linked != set(targets):
+        raise ValueError("Figure list is missing configured artwork entries")

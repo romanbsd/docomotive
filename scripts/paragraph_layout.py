@@ -46,7 +46,9 @@ def _edge(rows, side, fraction):
     )
 
 
-def infer_paragraph_layout(rows, allow_full_width_quotes=False):
+def infer_paragraph_layout(
+    rows, allow_full_width_quotes=False, allow_asymmetric_quotes=False
+):
     """Return row evidence; never alter wording or use book/page/phrase identities.
 
     Full-width lines constrain robust margin envelopes. Three or more contiguous
@@ -91,7 +93,24 @@ def infer_paragraph_layout(rows, allow_full_width_quotes=False):
             and abs(residuals[i][0] - residuals[i][1]) <= 0.02
         ]
         if len(matched) < 2:
-            return
+            first, last = run[0], run[-1]
+            if not (
+                allow_asymmetric_quotes
+                and len(run) >= 4
+                and first > 0
+                and last + 1 < len(rows)
+                and rows[first - 1]["text"].rstrip().endswith(":")
+                and rows[first]["bbox"][1] - rows[first - 1]["bbox"][3] >= 0.012
+                and rows[last + 1]["bbox"][1] - rows[last]["bbox"][3] >= 0.012
+                and re.search(
+                    r"""[.!?]["”']?(?:\s+\([^()]+\))?$""", rows[last]["text"].rstrip()
+                )
+                and all(residuals[i][1] >= inset for i in run[:-1])
+            ):
+                return
+            # The introduction and separation corroborate a ragged-right quote.
+            # Estimate its left margin without requiring a matching right edge.
+            matched = run[:-1]
         quote_left = statistics.median(residuals[i][0] for i in matched)
         offsets = [residuals[i][0] - quote_left for i in run]
         # A run beginning inside labeled/hanging prose can look like a quote.

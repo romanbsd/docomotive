@@ -35,6 +35,7 @@ from figure_cleanup import (
     ebook_size,
     export_color,
     jpeg_export,
+    paperwhite_png_bytes,
 )
 
 OPF = "{http://www.idpf.org/2007/opf}"
@@ -229,18 +230,13 @@ def encode_image(data, media, policy, *, cover=False, photo=False):
                     "reason": "already at JPEG quality target",
                 }
         image.info.clear()
-        stream = io.BytesIO()
         if media == "image/jpeg":
             encoded = jpeg_export(image, policy.jpeg_quality)
+        elif policy.paperwhite and not cover and image.mode == "L":
+            encoded = paperwhite_png_bytes(image)
         else:
-            options = {}
-            if policy.paperwhite and not cover and image.mode == "L":
-                image = image.point(
-                    [round(value / 17) for value in range(256)]
-                ).convert("P")
-                image.putpalette([value for i in range(16) for value in [i * 17] * 3])
-                options["bits"] = 4
-            image.save(stream, format="PNG", optimize=True, compress_level=9, **options)
+            stream = io.BytesIO()
+            image.save(stream, format="PNG", optimize=True, compress_level=9)
             encoded = stream.getvalue()
         # Do not inflate an already bounded asset unless the requested color
         # policy changes it. Oversized sources must still satisfy the viewport.

@@ -8,6 +8,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from lxml import etree
+
 from common import ROOT, digest, file_digest, load_profile, read_json, write_json
 
 
@@ -90,13 +92,52 @@ def differences(before, after, path=""):
     return [] if before == after else [dict(path=path, before=before, after=after)]
 
 
+def check_acceptance(epub, assertions):
+    """Test rendered EPUB structure without relying on golden hashes."""
+    if not isinstance(assertions, list) or not assertions:
+        raise ValueError("Acceptance assertions must be a nonempty list")
+    namespaces = {
+        "h": "http://www.w3.org/1999/xhtml",
+        "epub": "http://www.idpf.org/2007/ops",
+        "opf": "http://www.idpf.org/2007/opf",
+    }
+    documents = {}
+    with zipfile.ZipFile(epub) as archive:
+        for assertion in assertions:
+            if (
+                not isinstance(assertion, dict)
+                or set(assertion) != {"member", "xpath", "count"}
+                or not all(
+                    isinstance(assertion[k], str) and assertion[k]
+                    for k in ("member", "xpath")
+                )
+                or type(assertion["count"]) is not int
+                or assertion["count"] < 0
+            ):
+                raise ValueError(
+                    "Each acceptance assertion needs a member, XPath and nonnegative count"
+                )
+            member, xpath, expected = (
+                assertion[k] for k in ("member", "xpath", "count")
+            )
+            if member not in documents:
+                documents[member] = etree.fromstring(archive.read(member))
+            matches = documents[member].xpath(xpath, namespaces=namespaces)
+            if not isinstance(matches, list) or len(matches) != expected:
+                found = len(matches) if isinstance(matches, list) else matches
+                raise ValueError(
+                    f"{member}: expected {expected}, found {found} for {xpath}"
+                )
+    return len(assertions)
+
+
 def load_cases(path):
     cases = read_json(path)
     if not isinstance(cases, list) or not cases:
         raise ValueError("Regression manifest must be a nonempty list")
     names = set()
     for case in cases:
-        if not isinstance(case, dict) or set(case) != {
+        if not isinstance(case, dict) or set(case) - {"acceptance"} != {
             "name",
             "pdf",
             "profile",
@@ -120,6 +161,10 @@ def load_cases(path):
         for key in ("pdf", "profile", "work"):
             if not isinstance(case[key], str) or not case[key]:
                 raise ValueError(f"{key} must be a nonempty path")
+        if "acceptance" in case and (
+            not isinstance(case["acceptance"], str) or not case["acceptance"]
+        ):
+            raise ValueError("acceptance must be a nonempty path")
     return cases
 
 
@@ -156,7 +201,7 @@ def main():
     if baseline.get("format") != 1 or not isinstance(baseline.get("cases"), dict):
         parser.error("Unsupported baseline format")
     if not args.accept_baseline and any(
-        c["name"] not in baseline["cases"] for c in cases
+        c["name"] not in baseline["cases"] and "acceptance" not in c for c in cases
     ):
         parser.error(
             "Missing baseline entries; use --accept-baseline only after reviewing the intended output"
@@ -198,8 +243,15 @@ def main():
                     cwd=ROOT,
                 )
             actual = snapshot(output, book, case["editorial"])
+            if "acceptance" in case:
+                stem = book["slug"] + ("-corrected" if case["editorial"] else "")
+                row["acceptance_assertions"] = check_acceptance(
+                    output / f"{stem}.epub", read_json(ROOT / case["acceptance"])
+                )
             observations[name] = actual
-            row["differences"] = differences(baseline["cases"].get(name, {}), actual)
+            row["differences"] = differences(
+                baseline["cases"].get(name, actual), actual
+            )
             row["status"] = (
                 "built"
                 if args.accept_baseline
@@ -209,6 +261,7 @@ def main():
             OSError,
             ValueError,
             KeyError,
+            etree.Error,
             subprocess.CalledProcessError,
             zipfile.BadZipFile,
         ) as error:

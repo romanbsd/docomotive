@@ -412,6 +412,7 @@ def _page_blocks(n, rows, book, audit, first, policy=None):
             geometry, evidence = infer_paragraph_layout(
                 layout_rows,
                 allow_full_width_quotes=book.get("infer_full_width_quotes", False),
+                allow_asymmetric_quotes=book.get("infer_asymmetric_quotes", False),
             )
             audit.append(dict(page=n, kind="paragraph-layout", column=col, **evidence))
         # Glyph boxes shrink on descender-only short lines. Their apparent
