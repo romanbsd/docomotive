@@ -1,12 +1,11 @@
 # Dependency compatibility
 
-The modern pipeline requires Python 3.12+ and is tested on Python 3.14.8.
-The current environment uses NumPy 2.5.4, SciPy 1.18.1, Pillow 13.0.0,
-RapidOCR 3.10.0, ONNX Runtime 1.31.1, SymSpell 6.10.1, headless OpenCV
-5.0.0.93 and Black 26.10.1. NumPy and SciPy set the new Python 3.12 minimum.
-Earlier validation recorded 560 passing pipeline tests and 30 passing
-extractor tests. Those suites have not been rerun after the 2026-10-29 patch
-refresh; the updated environment passes `pip check`.
+The modern pipeline requires Python 3.12+. The December 2026 dependency
+refresh was tested on Python 3.14.10. The core and visual dependencies also
+install on Python 3.12.16 and pass import and rendering smoke tests.
+Direct pins are in `pyproject.toml`; the
+`requirements-research.lock.txt` snapshot covers the core, visual, patched
+extractor and development dependencies.
 
 ## doc-page-extractor on Python 3.14
 
@@ -38,11 +37,9 @@ The generated provenance records source revision, patch, builder and wheel hashe
 .venv/bin/pip check
 ```
 
-The wheel also installs normally into a clean Python 3.14 environment with
-Pillow 12.3.0 and Requests 2.34.2. Its installed package passes the 30 tests
-and `pip check`, without `--ignore-requires-python`. The main environment
-has this patched version installed. No upstream release or PR was published.
-The new CI matrix is prepared, not remotely executed.
+The patched wheel installs in a clean Python 3.14 environment with Pillow
+13.0.0 and Requests 2.34.2. Upstream 1.2.4 still declares Python `<3.14`.
+[Release metadata](https://pypi.org/project/doc-page-extractor/1.2.4/)
 
 Local Hugging Face model inference requires the upstream CUDA environment.
 It was not tested on this Mac. The lightweight tests use injected adapters and
@@ -68,15 +65,32 @@ work/dependency-compat/pdf-craft-venv/bin/pip install \
 work/dependency-compat/pdf-craft-venv/bin/pip check
 ```
 
-This checkout already has that environment installed using Python 3.12.15.
-Its dependency check and imports of pdf-craft, `DocExtractor` and `Rectangle`
-pass. Full legacy model extraction was not run. Python 3.12 was installed under
-`work/dependency-compat/python/`, without changing system Python.
+The December refresh updates compatible legacy dependencies. The resulting
+Python 3.12.16 environment passes dependency checks, imports pdf-craft and
+the legacy extractor API, and runs an English RapidOCR sample. LangChain
+Core 0.3.86 requires `packaging<26`, which resolves to 25.0. Full pdf-craft
+model extraction was outside the smoke test.
 
-`requirements-research.lock.txt` now records the 56-distribution modern
-environment. The previous compatible research constraints are preserved in
-`requirements-pdf-craft.lock.txt`; incompatible independent upgrades of the
-legacy model/LLM stack are not mixed into the modern environment.
+## Dependency refresh, 2026-12-06
+
+The refreshed modern pins include PyMuPDF 2.2, lxml 6.2.1, NumPy 2.5.5,
+ONNX Runtime 1.32.0, headless OpenCV 5.1.0.95, SymSpell 6.10.2 and
+Black 26.12.0. The modern snapshot includes the layout and Markdown
+integrations installed by PyMuPDF 2.x. [PyMuPDF changelog](https://pymupdf.io/changelog)
+
+The 622-test pipeline suite has the same six errors and two failures before
+and after the refresh. Fresh RapidOCR samples on one English page and one
+Cyrillic page return identical text and bounding boxes, with some differences
+in confidence scores. WeasyPrint rendered extractable English and Cyrillic
+text in a PDF smoke test. The local extractor wheel rebuilt to the same SHA-256
+and passed all 30 upstream tests against the refreshed snapshot.
+
+Matched builds from the same OCR caches produced byte-identical EPUBs and
+plain text for The Natural Mind, The Skilled Helper, The Invisible Landscape,
+and Altayskiy Shamanizm. Output differences were limited to timings, audit
+hashes and runtime provenance, and recognition confidence scores in the
+Russian row-gap report. The Invisible Landscape passed its EPUB acceptance
+checks. The stored baselines were left intact.
 
 
 ## Dependency patch refresh, 2026-10-29
