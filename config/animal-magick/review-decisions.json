@@ -2068,5 +2068,50 @@
     "source_sha256": "ef7ca849d29693d76558ca3f61fb01fcb4f7405601210f63859fc4418edc991f",
     "text_sha256": "35b97e0722590dd5462856da7a555ae0875245f567fa92b4d0d6bd8c31075786",
     "evidence_sha256": "9e6b67891e7a0303043465212b21991529e1317da85a92fbcf1a74c11b0877c9"
+  },
+  {
+    "page": 281,
+    "bbox": [
+      0.09198259788688626,
+      0.787323405880107,
+      0.9092604101926662,
+      0.8117602138220695
+    ],
+    "text": "Ananta, 210 Re 173, 179, 191, 197, 199-200, 217, 228,",
+    "decision": "keep",
+    "format_version": 1,
+    "source_sha256": "ef7ca849d29693d76558ca3f61fb01fcb4f7405601210f63859fc4418edc991f",
+    "text_sha256": "5a34faf2f357e8451ca92e413b680f694d521b7bbdda8caccf613ef2773388a0",
+    "evidence_sha256": "212f0f521ac40c7303419dd6a898aab831bf194fe65cfbbb2f0c096ec1ca38ef"
+  },
+  {
+    "page": 285,
+    "bbox": [
+      0.09011808576755749,
+      0.2997327224131348,
+      0.6215040397762586,
+      0.31882397861779305
+    ],
+    "text": "Madagascar, 71, 102, 125 233, 236",
+    "decision": "keep",
+    "format_version": 1,
+    "source_sha256": "ef7ca849d29693d76558ca3f61fb01fcb4f7405601210f63859fc4418edc991f",
+    "text_sha256": "91193455a6339d01c050c7f1b7c4fe9c8355434deccceed5fd7fbd9d09fccd0f",
+    "evidence_sha256": "9ebdc6dbcbe959491175e9cb8f9d7dbb06f0868a6e8435b489e6e1fd29d32454"
+  },
+  {
+    "page": 286,
+    "bbox": [
+      0.09260410192666252,
+      0.25162275677739593,
+      0.9092604101926662,
+      0.27491408934707906
+    ],
+    "text": "Parrot, 10, 178-179, 264 ee 149, 163, 178, 187, 205, 209, 245-248,",
+    "decision": "keep",
+    "format_version": 1,
+    "source_sha256": "ef7ca849d29693d76558ca3f61fb01fcb4f7405601210f63859fc4418edc991f",
+    "text_sha256": "c405c7f8db348628f120b44d843a9e55dfbb48d584b319fc5b9994a46ea05590",
+    "evidence_sha256": "6cb538c32fc5c013480bd16e738e37d16e0faec14af08254e048cfde4cf13f42"
   }
 ]
